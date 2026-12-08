@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Recipe Box</title>
+  <meta name="description" content="Recipe Box: a colourful recipe organizer with illustrated food pictures, favourites, ingredient search, serving scaler and shopping list. Includes 25 recipes, many Indian.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="auth" hidden>
+    <div class="auth-art" id="auth-art" aria-hidden="true"></div>
+    <div class="auth-form">
+      <h1>Recipe Box</h1>
+      <p>Save the recipes you love, add your own, and cook from one colourful place.</p>
+      <div class="seg" role="tablist" aria-label="Account"><button type="button" class="on" data-auth="login">Log in</button><button type="button" data-auth="signup">Sign up</button></div>
+      <form id="auth-form" autocomplete="on">
+        <label>User ID <input id="a-id" name="username" autocomplete="username" required maxlength="20" placeholder="letters, numbers, underscore"></label>
+        <label>Password <input id="a-pw" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="at least 6 characters"></label>
+        <p class="errors" id="a-err" role="alert"></p>
+        <button class="btn primary" type="submit" id="a-go">Log in</button>
+      </form>
+      <button class="btn" type="button" id="guest-btn">Continue as guest</button>
+      <p class="hint">Accounts are saved in this browser on this device. There is no email or password recovery, so choose a password you remember.</p>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <header class="bar">
+      <h1>Recipe Box</h1>
+      <div class="bar-actions">
+        <span class="who" id="who"></span>
+        <button class="btn" id="shop-btn" type="button">Shopping list <span id="shop-count" class="badge">0</span></button>
+        <button class="btn" id="io-btn" type="button">Backup</button>
+        <button class="btn primary" id="new-btn" type="button">New recipe</button>
+        <button class="btn" id="logout-btn" type="button">Log out</button>
+      </div>
+    </header>
+    <div class="stripe"></div>
+    <main>
+      <div class="tabs" role="tablist" aria-label="Recipes">
+        <button type="button" data-tab="explore" class="on">Explore</button>
+        <button type="button" data-tab="mine">My recipes</button>
+        <button type="button" data-tab="favs">Favourites <span class="badge" id="fav-count">0</span></button>
+      </div>
+      <section class="controls" aria-label="Search and filters">
+        <div class="modes" role="group" aria-label="Search mode">
+          <button type="button" data-mode="text" class="on">Search recipes</button>
+          <button type="button" data-mode="pantry">What can I cook?</button>
+        </div>
+        <input id="q" type="search" aria-label="Search" placeholder="Search by name, tag or ingredient">
+        <p class="hint" id="mode-hint"></p>
+        <div class="row">
+          <label>Sort <select id="sort"><option value="new">Newest</option><option value="quick">Quickest</option><option value="az">A to Z</option></select></label>
+        </div>
+        <div class="chips" id="tags" aria-label="Filter by tag"></div>
+      </section>
+      <p class="count" id="count" aria-live="polite"></p>
+      <ul class="grid" id="grid"></ul>
+    </main>
+  </div>
+
+  <dialog id="view" aria-labelledby="v-title"><div id="view-body"></div></dialog>
+
+  <dialog id="edit"><form id="form" class="pad">
+    <h2 id="edit-title">New recipe</h2>
+    <label>Title <input name="title" required maxlength="100"></label>
+    <label>Short description <input name="desc" maxlength="200"></label>
+    <div class="row">
+      <label>Time (minutes) <input name="time" type="number" min="0" step="5" value="30"></label>
+      <label>Servings <input name="servings" type="number" min="1" step="1" value="4"></label>
+    </div>
+    <label>Tags (comma separated) <input name="tags" placeholder="vegetarian, quick, dinner"></label>
+    <label>Ingredients (one per line, start with a quantity to enable scaling)
+      <textarea name="ingredients" rows="6" required placeholder="2 cups rice&#10;1 1/2 tsp salt&#10;3 tomatoes"></textarea></label>
+    <label>Steps (one per line) <textarea name="steps" rows="6" placeholder="Rinse the rice.&#10;Simmer for 15 minutes."></textarea></label>
+    <div class="row">
+      <label>Picture style <select name="art" id="f-art"></select></label>
+      <label>Or upload your own photo <input type="file" id="f-photo" accept="image/*"></label>
+    </div>
+    <img id="photo-prev" alt="Photo preview"><button type="button" class="btn" id="photo-remove" hidden>Remove photo</button>
+    <p class="errors" id="form-errors" role="alert"></p>
+    <div class="dlg-actions"><button class="btn" type="button" data-close="edit">Cancel</button><button class="btn primary" type="submit">Save recipe</button></div>
+  </form></dialog>
+
+  <dialog id="shop"><div class="pad">
+    <h2>Shopping list</h2>
+    <form id="shop-form" class="inline"><input id="shop-input" aria-label="Add an item" placeholder="Add an item" maxlength="120"><button class="btn primary" type="submit">Add item</button></form>
+    <ul class="shoplist" id="shop-list"></ul>
+    <div class="dlg-actions"><button class="btn" type="button" id="shop-copy">Copy list</button><button class="btn" type="button" id="shop-clear-done">Remove checked</button><button class="btn" type="button" data-close="shop">Close</button></div>
+  </div></dialog>
+
+  <dialog id="io"><div class="pad">
+    <h2>Backup and restore</h2>
+    <p>Copy a backup of your recipes and favourites to keep them safe or move them to another device, then paste it here to restore.</p>
+    <textarea id="io-text" aria-label="Backup text" placeholder="Backup text appears here. To restore, paste a backup here and choose Import."></textarea>
+    <div class="dlg-actions start">
+      <button class="btn primary" type="button" id="export-btn">Copy backup</button>
+      <button class="btn" type="button" id="import-btn">Import pasted backup</button>
+    </div>
+    <div class="dlg-actions"><button class="btn" type="button" data-close="io">Close</button></div>
+  </div></dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
